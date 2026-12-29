@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site-url";
 import { SiteFooter, SiteHeader } from "@/components/site-shell";
 
 const geistSans = Geist({
@@ -13,10 +14,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Dublin Men's Basketball Board (Unofficial)";
+const description =
+  "Unofficial fan-run site for Dublin Men's Basketball Board fixtures, results, competitions and updates. Not affiliated with the DMBB.";
+const images = [{
+  url: "/dublin-basketball.png",
+  width: 1200,
+  height: 630,
+  alt: "Dublin men's basketball fixtures, results and standings. Unofficial fan site.",
+}];
+
+export const viewport: Viewport = { themeColor: "#041f4b" };
+
 export const metadata: Metadata = {
-  title: "Dublin Men's Basketball Board (Unofficial)",
-  description:
-    "Unofficial fan-run site for Dublin Men's Basketball Board fixtures, results, competitions and updates. Not affiliated with the DMBB.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "Dublin Basketball (Unofficial)",
+    locale: "en_IE",
+    title,
+    description,
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
   icons: {
     icon: "/favicon.png",
     apple: "/dmbb-logo.png",
@@ -36,10 +58,10 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-background text-foreground"
+        className="min-h-svh flex flex-col bg-background text-foreground"
       >
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

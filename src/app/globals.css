@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f5f6;
-  --foreground: #0b1d3b;
+  --background: hsl(217 20% 96%);
+  --foreground: hsl(217 68% 14%);
   --surface: #ffffff;
   --brand-navy: #041f4b;
   --brand-cyan: #18c2df;
-  --brand-muted: #7d8ca8;
-  --border: #d8dee9;
+  --brand-muted: hsl(217 20% 40%);
+  --brand-teal: hsl(189 81% 26%);
+  --border: hsl(217 24% 88%);
 }
 
 @theme inline {
@@ -16,6 +17,7 @@
   --color-surface: var(--surface);
   --color-brand-navy: var(--brand-navy);
   --color-brand-cyan: var(--brand-cyan);
+  --color-brand-teal: var(--brand-teal);
   --color-brand-muted: var(--brand-muted);
   --color-border: var(--border);
   --font-sans: var(--font-geist-sans);
@@ -25,11 +27,61 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-wrap: anywhere;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-a {
-  color: inherit;
+/* Keep the ring distinct against both white and the navy masthead. */
+:focus-visible {
+  outline: 3px solid var(--brand-navy);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+:is(header, footer, .dmbb-hero) :focus-visible {
+  outline-color: var(--surface);
+  box-shadow: 0 0 0 3px var(--brand-navy);
+}
+
+.dmbb-hero {
+  background: linear-gradient(
+    var(--brand-navy),
+    hsl(217 90% 16%) 20%,
+    hsl(217 90% 17%) 35%,
+    hsl(217 90% 18%) 50%,
+    hsl(217 90% 19.5%) 65%,
+    hsl(217 90% 20%) 80%,
+    hsl(217 90% 20.5%)
+  );
+}
+
+.dmbb-hero h1 {
+  font-size: clamp(1.75rem, 11.6vw, 4.5rem);
+}
+
+.dmbb-action {
+  flex: 1 0 auto;
+  border-radius: 0.75rem;
+  white-space: nowrap;
+  text-align: center;
+}
+
+@media (min-width: 32rem) {
+  .dmbb-action {
+    flex-grow: 0;
+  }
+}
+
+@media (max-width: 36rem) {
+  .dmbb-table :is(td, th) {
+    padding-inline: 0.5rem;
+  }
+
+  .dmbb-table :is(td, th):not(:first-child) {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+  }
 }
 
 .dmbb-container {
@@ -39,7 +91,6 @@ a {
 
 .dmbb-card {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(4, 31, 75, 0.05);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--brand-navy) 7%, transparent);
 }

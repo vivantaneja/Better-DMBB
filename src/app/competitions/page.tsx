@@ -172,8 +172,7 @@ export default async function CompetitionsPage({
                 key={tab.key}
                 href={`/competitions?tab=${tab.key}`}
                 aria-current={isActive ? "page" : undefined}
-                style={isActive ? { color: "#ffffff" } : undefined}
-                className={`rounded-full border px-4 py-2 text-xs font-black uppercase tracking-wide transition-colors ${
+                className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-black uppercase tracking-wide motion-safe:transition-colors ${
                   isActive
                     ? "border-brand-navy bg-brand-navy text-white"
                     : "border-border bg-white text-brand-navy hover:border-brand-cyan"

@@ -113,7 +113,7 @@ export default async function CompetitionDetailPage({ params }: CompetitionPageP
         <div className="space-y-4">
           <Link
             href="/competitions"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-cyan"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal"
           >
             <span aria-hidden="true" className="text-sm leading-none">
               ←
