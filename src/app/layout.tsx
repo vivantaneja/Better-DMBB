@@ -60,8 +60,11 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-svh flex flex-col bg-background text-foreground"
       >
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3 focus:font-semibold focus:text-brand-navy">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

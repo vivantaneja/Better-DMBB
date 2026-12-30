@@ -24,6 +24,7 @@ export default async function Home() {
           <div>
             <SectionTitle eyebrow="Upcoming Fixtures" title="This Week" />
             <div className="space-y-3">
+              {!data.fixtures.length && <p className="text-brand-muted">There are no upcoming fixtures to show.</p>}
               {data.fixtures.slice(0, 4).map((fixture) => (
                 <FixtureCard key={fixture.id} fixture={fixture} />
               ))}
@@ -32,6 +33,7 @@ export default async function Home() {
           <div>
             <SectionTitle eyebrow="Recent Results" title="Latest" />
             <div className="space-y-3">
+              {!data.results.length && <p className="text-brand-muted">There are no recent results to show.</p>}
               {data.results.slice(0, 4).map((result) => (
                 <ResultCard key={result.id} result={result} />
               ))}
@@ -43,6 +45,7 @@ export default async function Home() {
         <div className="dmbb-container">
           <SectionTitle eyebrow="From The Board" title="News & Announcements" />
           <div className="grid gap-4 md:grid-cols-2">
+            {!data.news.length && <p className="text-brand-muted">There are no announcements to show.</p>}
             {data.news.slice(0, 2).map((item) => (
               <NewsCard key={item.id} item={item} />
             ))}

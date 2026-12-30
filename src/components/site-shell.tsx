@@ -165,22 +165,24 @@ export function CompetitionCard({ competition, compact = false }: { competition:
 }
 
 export function StandingsTable({ rows }: { rows: StandingsRow[] }) {
+  if (!rows.length) return <p className="text-brand-muted">Standings are unavailable for this competition.</p>;
   return (
     <div className="dmbb-card overflow-hidden">
       <table className="dmbb-table w-full text-left text-sm tabular-nums">
+        <caption className="sr-only">Competition standings</caption>
         <thead className="bg-brand-navy text-white">
           <tr>
-            <th className="px-4 py-3">Team</th>
-            <th className="px-4 py-3">P</th>
-            <th className="px-4 py-3">W</th>
-            <th className="px-4 py-3">L</th>
-            <th className="px-4 py-3">Pts</th>
+            <th scope="col" aria-label="Team" className="px-4 py-3">Team</th>
+            <th scope="col" aria-label="Games played" className="px-4 py-3">P</th>
+            <th scope="col" aria-label="Wins" className="px-4 py-3">W</th>
+            <th scope="col" aria-label="Losses" className="px-4 py-3">L</th>
+            <th scope="col" aria-label="Points" className="px-4 py-3">Pts</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={`${row.competitionId}-${row.team}`} className="even:bg-background">
-              <td className="px-4 py-3 font-medium">{row.team}</td>
+              <th scope="row" className="px-4 py-3 font-medium">{row.team}</th>
               <td className="px-4 py-3">{row.played}</td>
               <td className="px-4 py-3">{row.won}</td>
               <td className="px-4 py-3">{row.lost}</td>

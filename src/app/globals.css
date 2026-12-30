@@ -94,3 +94,6 @@ body {
   border-radius: 14px;
   box-shadow: 0 3px 12px color-mix(in srgb, var(--brand-navy) 7%, transparent);
 }
+
+#main-content:focus-visible { outline-offset: -3px; }
+.dmbb-table { font-variant-numeric: slashed-zero tabular-nums; }
