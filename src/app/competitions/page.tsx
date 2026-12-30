@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CompetitionCard, SectionTitle } from "@/components/site-shell";
+import { CompetitionCard, SampleNotice, SectionTitle } from "@/components/site-shell";
 import { getOfficialDmbbData } from "@/lib/data/official-dmbb";
 
 export const metadata = {
@@ -151,88 +151,96 @@ export default async function CompetitionsPage({
   leagueBuckets.sort((a, b) => a.sortKey - b.sortKey || a.label.localeCompare(b.label));
 
   return (
-    <section className="py-10">
-      <div className="dmbb-container space-y-7">
-        <SectionTitle
-          eyebrow={`${sortedCompetitions.length} Official Competitions`}
-          title="Competitions, Cups & Standings"
-        />
-        <p className="text-xs text-brand-muted">
-          Last synced: {new Date(data.lastSyncedAt).toLocaleString()}
-        </p>
-        <nav className="flex flex-wrap gap-2">
-          {([
-            { key: "leagues-seasons", label: `Leagues/Seasons (${grouped.leaguesAndSeasons.length})` },
-            { key: "cups", label: `Cups (${grouped.cups.length})` },
-            { key: "shields", label: `Shields (${grouped.shields.length})` },
-          ] as const).map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <Link
-                key={tab.key}
-                href={`/competitions?tab=${tab.key}`}
-                aria-current={isActive ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-black uppercase tracking-wide motion-safe:transition-colors ${
-                  isActive
-                    ? "border-brand-navy bg-brand-navy text-white"
-                    : "border-border bg-white text-brand-navy hover:border-brand-cyan"
-                }`}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
+    <>
+      {data.sample && <SampleNotice />}
+      <section className="py-10">
+        <div className="dmbb-container space-y-7">
+          <SectionTitle page
+            eyebrow={`${sortedCompetitions.length} ${data.sample ? "Sample" : "Official"} Competitions`}
+            title="Competitions, Cups & Standings"
+          />
+          {data.lastSyncedAt && (
+            <p className="text-xs text-brand-muted">
+              Last synced {new Date(data.lastSyncedAt).toLocaleString("en-IE", { timeZone: "Europe/Dublin" })}
+            </p>
+          )}
+          <nav aria-label="Competition type" className="flex flex-wrap gap-2">
+            {([
+              { key: "leagues-seasons", label: `Leagues/Seasons (${grouped.leaguesAndSeasons.length})` },
+              { key: "cups", label: `Cups (${grouped.cups.length})` },
+              { key: "shields", label: `Shields (${grouped.shields.length})` },
+            ] as const).map((tab) => {
+              const isActive = activeTab === tab.key;
+              return (
+                <Link
+                  key={tab.key}
+                  href={`/competitions?tab=${tab.key}`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-black uppercase tracking-wide motion-safe:transition-colors ${
+                    isActive
+                      ? "border-brand-navy bg-brand-navy text-white"
+                      : "border-border bg-white text-brand-navy hover:border-brand-cyan"
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </nav>
+          {!(activeTab === "leagues-seasons" ? grouped.leaguesAndSeasons : grouped[activeTab]).length && (
+            <p className="text-brand-muted">No competitions are available in this category.</p>
+          )}
 
-        {activeTab === "leagues-seasons" && grouped.leaguesAndSeasons.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-xl font-black uppercase text-brand-navy">
-              Leagues & Seasons ({grouped.leaguesAndSeasons.length})
-            </h3>
-            <div className="space-y-5">
-              {leagueBuckets.map((bucket) => (
-                <section key={bucket.label} className="space-y-2">
-                  <h4 className="text-sm font-black uppercase tracking-wide text-brand-navy">
-                    {bucket.label} ({bucket.competitions.length})
-                  </h4>
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {bucket.competitions.map((competition) => (
-                      <CompetitionCard key={competition.id} competition={competition} compact />
-                    ))}
-                  </div>
-                </section>
-              ))}
+          {activeTab === "leagues-seasons" && grouped.leaguesAndSeasons.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xl font-black uppercase text-brand-navy">
+                Leagues & Seasons ({grouped.leaguesAndSeasons.length})
+              </h3>
+              <div className="space-y-5">
+                {leagueBuckets.map((bucket) => (
+                  <section key={bucket.label} className="space-y-2">
+                    <h4 className="text-sm font-black uppercase tracking-wide text-brand-navy">
+                      {bucket.label} ({bucket.competitions.length})
+                    </h4>
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {bucket.competitions.map((competition) => (
+                        <CompetitionCard key={competition.id} competition={competition} compact />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {activeTab === "cups" && grouped.cups.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-xl font-black uppercase text-brand-navy">
-              Cups ({grouped.cups.length})
-            </h3>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {grouped.cups.map((competition) => (
-                <CompetitionCard key={competition.id} competition={competition} compact />
-              ))}
+          {activeTab === "cups" && grouped.cups.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xl font-black uppercase text-brand-navy">
+                Cups ({grouped.cups.length})
+              </h3>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {grouped.cups.map((competition) => (
+                  <CompetitionCard key={competition.id} competition={competition} compact />
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {activeTab === "shields" && grouped.shields.length > 0 && (
-          <div className="space-y-3">
-            <h3 className="text-xl font-black uppercase text-brand-navy">
-              Shields ({grouped.shields.length})
-            </h3>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {grouped.shields.map((competition) => (
-                <CompetitionCard key={competition.id} competition={competition} compact />
-              ))}
+          {activeTab === "shields" && grouped.shields.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xl font-black uppercase text-brand-navy">
+                Shields ({grouped.shields.length})
+              </h3>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {grouped.shields.map((competition) => (
+                  <CompetitionCard key={competition.id} competition={competition} compact />
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }

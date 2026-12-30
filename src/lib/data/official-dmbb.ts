@@ -16,8 +16,11 @@ let cachedPayload: DmbbPayload | null = null;
 let cachedAt = 0;
 let inFlightPayload: Promise<DmbbPayload> | null = null;
 
+// This whole example is shown only when the feed fails and there is no
+// successful cached response. Never fill gaps in real results with sample data.
 const fallbackPayload: DmbbPayload = {
-  lastSyncedAt: new Date().toISOString(),
+  lastSyncedAt: null,
+  sample: true,
   fixtures: [
     {
       id: "fix-1",
@@ -77,7 +80,10 @@ const fallbackPayload: DmbbPayload = {
 
 async function fetchHtml(path: string): Promise<string | null> {
   try {
-    const response = await fetch(`${BASE_URL}${path}`, { next: { revalidate: 900 } });
+    const response = await fetch(`${BASE_URL}${path}`, {
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(4500),
+    });
     if (!response.ok) return null;
     return await response.text();
   } catch {
@@ -157,7 +163,7 @@ function parseFixtureLine(line: string): { homeTeam: string; awayTeam: string; s
   return null;
 }
 
-function parseCompetitionBlocks($: cheerio.CheerioAPI): { competitions: Competition[]; fixtures: Fixture[]; results: Fixture[]; standings: StandingsRow[] } {
+function parseCompetitionBlocks($: cheerio.CheerioAPI): { competitions: Competition[]; fixtures: Fixture[]; results: Fixture[] } {
   const blocks = $("div.homeItem.coSection.ui-corner-all.ui-widget-content.coControl");
   const competitionMap = new Map<string, Competition>();
   const fixtures: Fixture[] = [];
@@ -217,46 +223,12 @@ function parseCompetitionBlocks($: cheerio.CheerioAPI): { competitions: Competit
     else results.push(entry);
   });
 
-  const standingsMap = new Map<string, StandingsRow>();
-  for (const result of results) {
-    if (result.homeScore == null || result.awayScore == null) continue;
-    const competition = [...competitionMap.values()].find((comp) => comp.name === result.division);
-    if (!competition) continue;
-
-    const homeKey = `${competition.id}:${result.homeTeam}`;
-    const awayKey = `${competition.id}:${result.awayTeam}`;
-
-    if (!standingsMap.has(homeKey)) {
-      standingsMap.set(homeKey, { competitionId: competition.id, team: result.homeTeam, played: 0, won: 0, lost: 0, points: 0 });
-    }
-    if (!standingsMap.has(awayKey)) {
-      standingsMap.set(awayKey, { competitionId: competition.id, team: result.awayTeam, played: 0, won: 0, lost: 0, points: 0 });
-    }
-
-    const homeRow = standingsMap.get(homeKey)!;
-    const awayRow = standingsMap.get(awayKey)!;
-    homeRow.played += 1;
-    awayRow.played += 1;
-
-    if (result.homeScore > result.awayScore) {
-      homeRow.won += 1;
-      homeRow.points += 2;
-      awayRow.lost += 1;
-    } else {
-      awayRow.won += 1;
-      awayRow.points += 2;
-      homeRow.lost += 1;
-    }
-  }
-
   const competitions = [...competitionMap.values()].map((competition) => ({
     ...competition,
     teamCount: Math.max(competition.teamCount, teamsPerCompetition.get(competition.id)?.size ?? 0),
   }));
 
-  const standings = [...standingsMap.values()].sort((a, b) => b.points - a.points || a.team.localeCompare(b.team));
-
-  return { competitions, fixtures, results, standings };
+  return { competitions, fixtures, results };
 }
 
 function parseClubIdsFromHome($: cheerio.CheerioAPI): string[] {
@@ -566,30 +538,22 @@ async function getOfficialDmbbDataInternal(): Promise<DmbbPayload> {
     }
   }
 
-  const competitions =
-    competitionsById.size > 0
-      ? [...competitionsById.values()].sort((a, b) => a.name.localeCompare(b.name))
-      : fallbackPayload.competitions;
-  const fixtures = dedupeFixtures([...fixturesFromCompPages, ...blockData.fixtures]).length
-    ? dedupeFixtures([...fixturesFromCompPages, ...blockData.fixtures])
-    : fallbackPayload.fixtures;
-  const results = dedupeFixtures([...resultsFromCompPages, ...blockData.results]).length
-    ? dedupeFixtures([...resultsFromCompPages, ...blockData.results])
-    : fallbackPayload.results;
-  const standings =
-    scrapedStandings.size > 0
-      ? [...scrapedStandings.values()].sort(
-          (a, b) => b.points - a.points || b.played - a.played || a.team.localeCompare(b.team),
-        )
-      : blockData.standings.length
-        ? blockData.standings
-        : fallbackPayload.standings;
+  const competitions = [...competitionsById.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const fixtures = dedupeFixtures([...fixturesFromCompPages, ...blockData.fixtures]);
+  const results = dedupeFixtures([...resultsFromCompPages, ...blockData.results]);
+  // The home page only shows a selection of matches. It cannot establish a full league table.
+  const standings = [...scrapedStandings.values()].sort(
+    (a, b) => b.points - a.points || b.played - a.played || a.team.localeCompare(b.team),
+  );
   const mergedNews = [...news, ...rulesNews].slice(0, 20);
+  if (!competitions.length && !fixtures.length && !results.length && !mergedNews.length && !standings.length) {
+    throw new Error("No board records could be read");
+  }
 
   const payload: DmbbPayload = {
-    ...fallbackPayload,
+    sample: false,
     lastSyncedAt: new Date().toISOString(),
-    news: mergedNews.length ? mergedNews : fallbackPayload.news,
+    news: mergedNews,
     competitions,
     fixtures,
     results,
@@ -599,42 +563,18 @@ async function getOfficialDmbbDataInternal(): Promise<DmbbPayload> {
   return dmbbPayloadSchema.parse(payload);
 }
 
-const getOfficialDmbbDataCached = unstable_cache(getOfficialDmbbDataInternal, ["official-dmbb-data"], {
+const getOfficialDmbbDataCached = unstable_cache(getOfficialDmbbDataInternal, ["official-dmbb-data-v2"], {
   revalidate: 900,
   tags: ["official-dmbb"],
 });
 
-function isFallbackLikePayload(payload: DmbbPayload): boolean {
-  if (payload.competitions.length !== fallbackPayload.competitions.length) return false;
-  const payloadIds = payload.competitions.map((competition) => competition.id).sort().join("|");
-  const fallbackIds = fallbackPayload.competitions.map((competition) => competition.id).sort().join("|");
-  return payloadIds === fallbackIds;
-}
-
 export async function getOfficialDmbbData(): Promise<DmbbPayload> {
   const now = Date.now();
-  if (cachedPayload && now - cachedAt < CACHE_TTL_MS) return cachedPayload;
+  if (cachedPayload && now - cachedAt < (cachedPayload.sample ? 60000 : CACHE_TTL_MS)) return cachedPayload;
   if (inFlightPayload) return inFlightPayload;
 
   inFlightPayload = getOfficialDmbbDataCached()
-    .then(async (payload) => {
-      if (isFallbackLikePayload(payload)) {
-        revalidateTag("official-dmbb", { expire: 900 });
-        return getOfficialDmbbDataInternal();
-      }
-      return payload;
-    })
-    .catch(async () => {
-      try {
-        return await getOfficialDmbbDataInternal();
-      } catch {
-        if (cachedPayload) return cachedPayload;
-        return dmbbPayloadSchema.parse({
-          ...fallbackPayload,
-          lastSyncedAt: new Date().toISOString(),
-        });
-      }
-    })
+    .catch(() => cachedPayload ?? fallbackPayload)
     .then((payload) => {
       cachedPayload = payload;
       cachedAt = Date.now();
@@ -648,7 +588,6 @@ export async function getOfficialDmbbData(): Promise<DmbbPayload> {
 }
 
 export async function syncDmbbData(): Promise<DmbbPayload> {
-  cachedPayload = null;
   cachedAt = 0;
   revalidateTag("official-dmbb", { expire: 900 });
   return getOfficialDmbbData();

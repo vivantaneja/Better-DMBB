@@ -95,11 +95,22 @@ export function Hero({ title, subtitle }: { title: string; subtitle: string }) {
   );
 }
 
-export function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+export function SampleNotice() {
+  return (
+    <div role="status" className="bg-brand-navy text-white">
+      <p className="dmbb-container py-3 text-sm font-medium">
+        <strong>Sample data.</strong> The board feed is unavailable. Check with your club before travelling.
+      </p>
+    </div>
+  );
+}
+
+export function SectionTitle({ eyebrow, title, page = false }: { eyebrow: string; title: string; page?: boolean }) {
+  const Heading = page ? "h1" : "h2";
   return (
     <div className="mb-5">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-teal">{eyebrow}</p>
-      <h2 className="mt-1 text-[clamp(1.5rem,8vw,2.25rem)] leading-tight font-black uppercase tracking-tight text-brand-navy">{title}</h2>
+      <Heading className="mt-1 text-[clamp(1.5rem,8vw,2.25rem)] leading-tight font-black uppercase tracking-tight text-brand-navy">{title}</Heading>
     </div>
   );
 }
@@ -112,7 +123,7 @@ export function FixtureCard({ fixture }: { fixture: Fixture }) {
         {fixture.homeTeam} <span className="text-brand-muted">vs</span> {fixture.awayTeam}
       </h3>
       <p className="mt-1 text-sm text-brand-muted">{fixture.venue}</p>
-      <p className="mt-2 text-sm font-medium text-brand-navy">{new Date(fixture.tipOff).toLocaleString()}</p>
+      <p className="mt-2 text-sm font-medium text-brand-navy">{new Date(fixture.tipOff).toLocaleString("en-IE", { timeZone: "Europe/Dublin", dateStyle: "medium", timeStyle: "short" })}</p>
     </article>
   );
 }

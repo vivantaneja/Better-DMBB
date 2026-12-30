@@ -39,7 +39,8 @@ export const standingsRowSchema = z.object({
 });
 
 export const dmbbPayloadSchema = z.object({
-  lastSyncedAt: z.string(),
+  lastSyncedAt: z.string().nullable(),
+  sample: z.boolean().default(false),
   fixtures: z.array(fixtureSchema),
   results: z.array(fixtureSchema),
   news: z.array(newsItemSchema),

@@ -3,6 +3,9 @@ import { syncDmbbData } from "@/lib/data/official-dmbb";
 
 export async function GET() {
   const payload = await syncDmbbData();
+  if (payload.sample) {
+    return NextResponse.json({ ok: false, lastSyncedAt: null, error: "Board feed unavailable" }, { status: 503 });
+  }
   return NextResponse.json({
     ok: true,
     lastSyncedAt: payload.lastSyncedAt,

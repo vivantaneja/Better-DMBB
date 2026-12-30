@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   FixtureCard,
   ResultCard,
+  SampleNotice,
   SectionTitle,
   StandingsTable,
   TournamentBracket,
@@ -108,68 +109,71 @@ export default async function CompetitionDetailPage({ params }: CompetitionPageP
   const bracketRounds = buildBracketRounds([...results, ...fixtures], competition.name);
 
   return (
-    <section className="py-14">
-      <div className="dmbb-container space-y-10">
-        <div className="space-y-4">
-          <Link
-            href="/competitions"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal"
-          >
-            <span aria-hidden="true" className="text-sm leading-none">
-              ←
-            </span>
-            Back To Competitions
-          </Link>
-          <SectionTitle eyebrow={competition.tier} title={competition.name} />
+    <>
+      {data.sample && <SampleNotice />}
+      <section className="py-14">
+        <div className="dmbb-container space-y-10">
+          <div className="space-y-4">
+            <Link
+              href="/competitions"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-teal"
+            >
+              <span aria-hidden="true" className="text-sm leading-none">
+                ←
+              </span>
+              Back To Competitions
+            </Link>
+            <SectionTitle page eyebrow={competition.tier} title={competition.name} />
+          </div>
+          <p className="text-brand-muted">{competition.description}</p>
+
+          {isTournament ? (
+            <div>
+              <SectionTitle eyebrow="Tournament View" title="Bracket" />
+              {bracketRounds.length > 0 ? (
+                <TournamentBracket rounds={bracketRounds} />
+              ) : (
+                <p className="dmbb-card p-5 text-sm text-brand-muted">
+                  Bracket data is not currently published for this competition.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div>
+              <SectionTitle eyebrow={data.sample ? "Sample table" : "League table"} title="Standings" />
+              {standings.length > 0 ? (
+                <StandingsTable rows={standings} />
+              ) : (
+                <p className="dmbb-card p-5 text-sm text-brand-muted">
+                  Table data is not currently published for this competition by the source feed.
+                </p>
+              )}
+            </div>
+          )}
+
+          {fixtures.length > 0 && (
+            <div>
+              <SectionTitle eyebrow="Upcoming" title="Fixtures" />
+              <div className="grid gap-3 md:grid-cols-2">
+                {fixtures.map((fixture) => (
+                  <FixtureCard key={fixture.id} fixture={fixture} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {results.length > 0 && (
+            <div>
+              <SectionTitle eyebrow="Recent" title="Results" />
+              <div className="grid gap-3 md:grid-cols-2">
+                {results.map((result) => (
+                  <ResultCard key={result.id} result={result} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-        <p className="text-brand-muted">{competition.description}</p>
-
-        {isTournament ? (
-          <div>
-            <SectionTitle eyebrow="Tournament View" title="Bracket" />
-            {bracketRounds.length > 0 ? (
-              <TournamentBracket rounds={bracketRounds} />
-            ) : (
-              <p className="dmbb-card p-5 text-sm text-brand-muted">
-                Bracket data is not currently published for this competition.
-              </p>
-            )}
-          </div>
-        ) : (
-          <div>
-            <SectionTitle eyebrow="Official Table" title="Standings" />
-            {standings.length > 0 ? (
-              <StandingsTable rows={standings} />
-            ) : (
-              <p className="dmbb-card p-5 text-sm text-brand-muted">
-                Table data is not currently published for this competition by the source feed.
-              </p>
-            )}
-          </div>
-        )}
-
-        {fixtures.length > 0 && (
-          <div>
-            <SectionTitle eyebrow="Upcoming" title="Fixtures" />
-            <div className="grid gap-3 md:grid-cols-2">
-              {fixtures.map((fixture) => (
-                <FixtureCard key={fixture.id} fixture={fixture} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {results.length > 0 && (
-          <div>
-            <SectionTitle eyebrow="Recent" title="Results" />
-            <div className="grid gap-3 md:grid-cols-2">
-              {results.map((result) => (
-                <ResultCard key={result.id} result={result} />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
